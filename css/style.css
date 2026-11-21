@@ -4,10 +4,16 @@
 
 @import url('./tokens.css');
 
+html, body {
+  overflow-x: hidden;
+  width: 100%;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html {
@@ -672,7 +678,7 @@ canvas#gammChart {
   align-items: center;
 }
 
-/* Responsive adjustments */
+/* Responsive adjustments (Mobile & Android Optimized) */
 @media (max-width: 960px) {
   .app-grid {
     grid-template-columns: 1fr;
@@ -684,21 +690,72 @@ canvas#gammChart {
   .container {
     padding: 0 16px;
   }
+  .hero-section {
+    padding: 24px 0 16px;
+  }
+  .hero-title {
+    font-size: 1.85rem;
+    line-height: 1.15;
+  }
+  .hero-desc {
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
   .apple-card {
     padding: 20px 16px;
     border-radius: var(--radius-lg);
   }
+  .card-title {
+    font-size: 1.05rem;
+  }
+  .chip-btn {
+    min-height: 38px;
+    padding: 8px 13px;
+    font-size: 0.82rem;
+    touch-action: manipulation;
+  }
+  .apple-btn {
+    min-height: 48px;
+    font-size: 0.95rem;
+    touch-action: manipulation;
+  }
+  .chart-container {
+    height: 240px;
+    touch-action: pan-y;
+  }
   .summary-stats-bar {
     grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .stat-card {
+    padding: 10px 12px;
+  }
+  .stat-card-title {
+    font-size: 0.72rem;
+  }
+  .stat-card-num {
+    font-size: 1.05rem;
   }
   .metrics-mini-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .metric-box {
+    padding: 10px 6px;
+    text-align: center;
+  }
+  .metric-box-label {
+    font-size: 0.68rem;
+  }
+  .metric-box-val {
+    font-size: 0.82rem;
   }
   .hero-result-value {
     font-size: 2.3rem;
   }
   .action-buttons {
     grid-template-columns: 1fr;
+    gap: 12px;
   }
 }
 
