@@ -1,0 +1,107 @@
+/**
+ * Design Tokens — Apple Human Interface Guidelines Inspired
+ * Calculadora de Predição GAMM
+ */
+
+:root {
+  /* Apple System Palette (Light) */
+  --bg-primary: #f5f5f7;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #f2f2f7;
+  --bg-card: rgba(255, 255, 255, 0.85);
+  --bg-card-hover: rgba(255, 255, 255, 0.95);
+  --bg-subtle: rgba(0, 0, 0, 0.03);
+  --bg-glass: rgba(255, 255, 255, 0.72);
+
+  --text-primary: #1d1d1f;
+  --text-secondary: #6e6e73;
+  --text-tertiary: #86868b;
+  --text-quaternary: #aeaeb2;
+
+  --border-light: rgba(0, 0, 0, 0.08);
+  --border-subtle: rgba(0, 0, 0, 0.04);
+  --border-focus: #0071e3;
+
+  /* Accent Colors */
+  --accent-blue: #0071e3;
+  --accent-blue-hover: #0077ed;
+  --accent-blue-subtle: rgba(0, 113, 227, 0.1);
+  --accent-teal: #00b4d8;
+  --accent-emerald: #34c759;
+  --accent-emerald-subtle: rgba(52, 199, 89, 0.12);
+  --accent-indigo: #5856d6;
+  --accent-orange: #ff9500;
+  --accent-purple: #af52de;
+
+  /* Chart Colors */
+  --chart-line: #0071e3;
+  --chart-line-gradient-start: rgba(0, 113, 227, 0.28);
+  --chart-line-gradient-end: rgba(0, 113, 227, 0.01);
+  --chart-point-active: #0071e3;
+  --chart-point-ring: #ffffff;
+  --chart-grid: rgba(0, 0, 0, 0.06);
+  --chart-text: #86868b;
+
+  /* Elevation & Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.03);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.03);
+  --shadow-glow: 0 0 24px rgba(0, 113, 227, 0.25);
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, Monaco, monospace;
+
+  /* Layout */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-pill: 9999px;
+
+  /* Transitions */
+  --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-base: 250ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-smooth: 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Dark Mode Tokens */
+[data-theme="dark"] {
+  --bg-primary: #000000;
+  --bg-secondary: #161618;
+  --bg-tertiary: #1c1c1e;
+  --bg-card: rgba(28, 28, 30, 0.85);
+  --bg-card-hover: rgba(38, 38, 42, 0.95);
+  --bg-subtle: rgba(255, 255, 255, 0.05);
+  --bg-glass: rgba(22, 22, 24, 0.75);
+
+  --text-primary: #f5f5f7;
+  --text-secondary: #a1a1a6;
+  --text-tertiary: #86868b;
+  --text-quaternary: #636366;
+
+  --border-light: rgba(255, 255, 255, 0.12);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-focus: #2997ff;
+
+  --accent-blue: #2997ff;
+  --accent-blue-hover: #40a0ff;
+  --accent-blue-subtle: rgba(41, 151, 255, 0.18);
+  --accent-teal: #30d158;
+  --accent-emerald: #30d158;
+  --accent-emerald-subtle: rgba(48, 209, 88, 0.18);
+
+  --chart-line: #2997ff;
+  --chart-line-gradient-start: rgba(41, 151, 255, 0.35);
+  --chart-line-gradient-end: rgba(41, 151, 255, 0.02);
+  --chart-point-active: #2997ff;
+  --chart-point-ring: #000000;
+  --chart-grid: rgba(255, 255, 255, 0.08);
+  --chart-text: #86868b;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.7);
+  --shadow-glow: 0 0 28px rgba(41, 151, 255, 0.35);
+}
