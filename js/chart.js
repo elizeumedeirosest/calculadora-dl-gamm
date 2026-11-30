@@ -1,5 +1,5 @@
-// Motor de gráfico canvas com suporte a arraste de intervalo (estilo Google Finance)
-// Curva suave via spline cúbica, gradiente de preenchimento e tooltip simplificado em °C
+// Motor de gráfico canvas interativo
+// Suporte a seleção de intervalo por arrasto, linha média com destaque e rótulo no final da curva
 
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -17,7 +17,7 @@
       this.options = Object.assign({
         onHourSelect: null,
         onRangeSelect: null,
-        padding: { top: 32, right: 28, bottom: 44, left: 56 },
+        padding: { top: 32, right: 72, bottom: 44, left: 56 },
         fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif'
       }, options);
 
@@ -59,11 +59,17 @@
 
         if (this.isDragging) {
           const h = this.getHourFromClientX(e.clientX);
-          if (this.dragCurrentHour !== h) { this.dragCurrentHour = h; this.render(); }
+          if (this.dragCurrentHour !== h) {
+            this.dragCurrentHour = h;
+            this.render();
+          }
         } else if (isInside) {
           this.isInteracting = true;
           const h = this.getHourFromClientX(e.clientX);
-          if (this.hoveredHour !== h) { this.hoveredHour = h; this.render(); }
+          if (this.hoveredHour !== h) {
+            this.hoveredHour = h;
+            this.render();
+          }
         } else if (this.isInteracting) {
           this.isInteracting = false;
           this.hoveredHour = null;
@@ -81,12 +87,18 @@
             startHour: Math.min(this.dragStartHour, endH),
             endHour: Math.max(this.dragStartHour, endH)
           };
-          if (typeof this.options.onRangeSelect === 'function') this.options.onRangeSelect(this.activeRange);
+          if (typeof this.options.onRangeSelect === 'function') {
+            this.options.onRangeSelect(this.activeRange);
+          }
         } else {
           this.activeRange = null;
           this.selectedHour = this.dragStartHour !== null ? this.dragStartHour : endH;
-          if (typeof this.options.onHourSelect === 'function') this.options.onHourSelect(this.selectedHour);
-          if (typeof this.options.onRangeSelect === 'function') this.options.onRangeSelect(null);
+          if (typeof this.options.onHourSelect === 'function') {
+            this.options.onHourSelect(this.selectedHour);
+          }
+          if (typeof this.options.onRangeSelect === 'function') {
+            this.options.onRangeSelect(null);
+          }
         }
 
         this.dragStartHour = null;
@@ -94,7 +106,7 @@
         this.render();
       });
 
-      // Suporte touch para celulares
+      // Suporte touch
       let touchStartX = 0;
       let hasTouchMoved = false;
 
@@ -113,7 +125,10 @@
           const x = e.touches[0].clientX;
           if (Math.abs(x - touchStartX) > 8) hasTouchMoved = true;
           const h = this.getHourFromClientX(x);
-          if (this.dragCurrentHour !== h) { this.dragCurrentHour = h; this.render(); }
+          if (this.dragCurrentHour !== h) {
+            this.dragCurrentHour = h;
+            this.render();
+          }
         }
       }, { passive: true });
 
@@ -125,12 +140,18 @@
             startHour: Math.min(this.dragStartHour, this.dragCurrentHour),
             endHour: Math.max(this.dragStartHour, this.dragCurrentHour)
           };
-          if (typeof this.options.onRangeSelect === 'function') this.options.onRangeSelect(this.activeRange);
+          if (typeof this.options.onRangeSelect === 'function') {
+            this.options.onRangeSelect(this.activeRange);
+          }
         } else if (this.dragStartHour !== null) {
           this.activeRange = null;
           this.selectedHour = this.dragStartHour;
-          if (typeof this.options.onHourSelect === 'function') this.options.onHourSelect(this.selectedHour);
-          if (typeof this.options.onRangeSelect === 'function') this.options.onRangeSelect(null);
+          if (typeof this.options.onHourSelect === 'function') {
+            this.options.onHourSelect(this.selectedHour);
+          }
+          if (typeof this.options.onRangeSelect === 'function') {
+            this.options.onRangeSelect(null);
+          }
         }
 
         this.dragStartHour = null;
@@ -185,15 +206,15 @@
       return {
         isDark,
         accent: isDark ? '#2997ff' : '#0071e3',
+        dimLine: isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(0, 0, 0, 0.20)',
+        dimFill: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(0, 0, 0, 0.03)',
+        axisLine: isDark ? 'rgba(255, 255, 255, 0.22)' : 'rgba(0, 0, 0, 0.16)',
+        meanLine: isDark ? 'rgba(255, 255, 255, 0.45)' : 'rgba(0, 0, 0, 0.35)',
         text: isDark ? '#86868b' : '#6e6e73',
         textStrong: isDark ? '#f5f5f7' : '#1d1d1f',
         cardBg: isDark ? 'rgba(28, 28, 30, 0.96)' : 'rgba(255, 255, 255, 0.96)',
         cardBorder: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(0, 0, 0, 0.1)',
-        activeRing: isDark ? '#000000' : '#ffffff',
-        rangeFill: isDark ? 'rgba(41, 151, 255, 0.16)' : 'rgba(0, 113, 227, 0.10)',
-        rangeBorder: isDark ? 'rgba(41, 151, 255, 0.45)' : 'rgba(0, 113, 227, 0.35)',
-        alertHeat: '#ff9500',
-        comfortCool: '#34c759'
+        activeRing: isDark ? '#000000' : '#ffffff'
       };
     }
 
@@ -220,7 +241,7 @@
       const getX = (hour) => pad.left + (hour / 23) * chartW;
       const getY = (val) => pad.top + ((yMax - val) / (yMax - yMin)) * chartH;
 
-      // Labels do eixo Y (apenas números, sem linhas horizontais cruzando o gráfico)
+      // 1. Labels do eixo Y (com 2 casas decimais, sem linhas cruzando)
       const gridSteps = 3;
       ctx.fillStyle = colors.text;
       ctx.font = `500 11px ${this.options.fontFamily}`;
@@ -233,6 +254,30 @@
         ctx.fillText(val.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '°', pad.left - 8, y);
       }
 
+      // 2. Linha física do Eixo X na base do gráfico (em tom cinza visível)
+      const yAxis = pad.top + chartH;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, yAxis);
+      ctx.lineTo(pad.left + chartW, yAxis);
+      ctx.strokeStyle = colors.axisLine;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // 3. Linha da Média com mais destaque e contraste (sem rótulo numérico por cima)
+      if (this.summary && this.summary.average) {
+        const yAvg = getY(this.summary.average);
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = colors.meanLine;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, yAvg);
+        ctx.lineTo(pad.left + chartW, yAvg);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Pontos das 24 horas
       const points = this.data.map((d, i) => ({
         x: getX(i),
         y: getY(d.tempInterna || d.dl),
@@ -240,7 +285,7 @@
         hour: i
       }));
 
-      // Faixa selecionada por arrasto
+      // 4. Identificar se há um intervalo selecionado
       let currentRange = null;
       if (this.isDragging && this.dragStartHour !== null && this.dragCurrentHour !== null) {
         currentRange = {
@@ -251,83 +296,91 @@
         currentRange = this.activeRange;
       }
 
-      if (currentRange && currentRange.startHour !== currentRange.endHour) {
-        const xStart = getX(currentRange.startHour);
-        const xEnd = getX(currentRange.endHour);
+      const hasRange = currentRange && currentRange.startHour !== currentRange.endHour;
 
-        ctx.fillStyle = colors.rangeFill;
-        ctx.fillRect(xStart, pad.top, xEnd - xStart, chartH);
+      // 5. Renderização da curva e preenchimento
+      if (hasRange) {
+        // Modo Seleção de Intervalo:
+        // A curva inteira fica em cinza suave e a parte selecionada fica em azul vivo com preenchimento em destaque
+        const startIdx = currentRange.startHour;
+        const endIdx = currentRange.endHour;
+        const selectedPoints = points.slice(startIdx, endIdx + 1);
 
-        ctx.save();
-        ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = colors.rangeBorder;
-        ctx.lineWidth = 1.2;
+        // Preenchimento de fundo cinza suave na área total
         ctx.beginPath();
-        ctx.moveTo(xStart, pad.top); ctx.lineTo(xStart, pad.top + chartH);
-        ctx.moveTo(xEnd, pad.top); ctx.lineTo(xEnd, pad.top + chartH);
-        ctx.stroke();
-        ctx.restore();
+        ctx.moveTo(points[0].x, yAxis);
+        ctx.lineTo(points[0].x, points[0].y);
+        this.drawSpline(ctx, points);
+        ctx.lineTo(points[points.length - 1].x, yAxis);
+        ctx.closePath();
+        ctx.fillStyle = colors.dimFill;
+        ctx.fill();
 
-        [points[currentRange.startHour], points[currentRange.endHour]].forEach(p => {
+        // Linha base em cinza suave para o gráfico todo
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        this.drawSpline(ctx, points);
+        ctx.strokeStyle = colors.dimLine;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Preenchimento em destaque azul vivo somente na área selecionada
+        const fillGrad = ctx.createLinearGradient(0, pad.top, 0, yAxis);
+        fillGrad.addColorStop(0, colors.isDark ? 'rgba(41, 151, 255, 0.35)' : 'rgba(0, 113, 227, 0.25)');
+        fillGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+        ctx.beginPath();
+        ctx.moveTo(selectedPoints[0].x, yAxis);
+        ctx.lineTo(selectedPoints[0].x, selectedPoints[0].y);
+        this.drawSpline(ctx, selectedPoints);
+        ctx.lineTo(selectedPoints[selectedPoints.length - 1].x, yAxis);
+        ctx.closePath();
+        ctx.fillStyle = fillGrad;
+        ctx.fill();
+
+        // Linha em azul vivo na parte selecionada
+        ctx.beginPath();
+        ctx.moveTo(selectedPoints[0].x, selectedPoints[0].y);
+        this.drawSpline(ctx, selectedPoints);
+        ctx.strokeStyle = colors.accent;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Nós nas extremidades da seleção
+        [selectedPoints[0], selectedPoints[selectedPoints.length - 1]].forEach(p => {
           ctx.beginPath();
-          ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
           ctx.fillStyle = colors.accent;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = colors.activeRing;
           ctx.fill();
         });
 
-        const delta = points[currentRange.endHour].val - points[currentRange.startHour].val;
-        const deltaPct = (delta / points[currentRange.startHour].val) * 100;
-        this.drawRangePill(currentRange, delta, deltaPct, xStart, xEnd, pad, colors);
-      }
+      } else {
+        // Modo Normal (24h)
+        const fillGradient = ctx.createLinearGradient(0, pad.top, 0, yAxis);
+        fillGradient.addColorStop(0, colors.isDark ? 'rgba(41, 151, 255, 0.22)' : 'rgba(0, 113, 227, 0.16)');
+        fillGradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
 
-      // Gradiente de preenchimento sob a curva
-      const fillGradient = ctx.createLinearGradient(0, pad.top, 0, pad.top + chartH);
-      fillGradient.addColorStop(0, colors.isDark ? 'rgba(41, 151, 255, 0.22)' : 'rgba(0, 113, 227, 0.16)');
-      fillGradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
-
-      // Área preenchida com spline suave
-      ctx.beginPath();
-      ctx.moveTo(points[0].x, pad.top + chartH);
-      ctx.lineTo(points[0].x, points[0].y);
-      this.drawSpline(ctx, points);
-      ctx.lineTo(points[points.length - 1].x, pad.top + chartH);
-      ctx.closePath();
-      ctx.fillStyle = fillGradient;
-      ctx.fill();
-
-      // Linha da curva
-      ctx.beginPath();
-      ctx.moveTo(points[0].x, points[0].y);
-      this.drawSpline(ctx, points);
-      ctx.strokeStyle = colors.accent;
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-
-      // Linha de média sutil (pontilhada)
-      if (this.summary && this.summary.average) {
-        const yAvg = getY(this.summary.average);
-        ctx.save();
-        ctx.setLineDash([3, 4]);
-        ctx.strokeStyle = colors.isDark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.12)';
-        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(pad.left, yAvg);
-        ctx.lineTo(w - pad.right, yAvg);
+        ctx.moveTo(points[0].x, yAxis);
+        ctx.lineTo(points[0].x, points[0].y);
+        this.drawSpline(ctx, points);
+        ctx.lineTo(points[points.length - 1].x, yAxis);
+        ctx.closePath();
+        ctx.fillStyle = fillGradient;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        this.drawSpline(ctx, points);
+        ctx.strokeStyle = colors.accent;
+        ctx.lineWidth = 2.5;
         ctx.stroke();
-        ctx.restore();
-      }
 
-      // Labels do eixo X
-      ctx.fillStyle = colors.text;
-      ctx.font = `500 11px ${this.options.fontFamily}`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      [0, 3, 6, 9, 12, 15, 18, 21, 23].forEach(hr => {
-        ctx.fillText(`${String(hr).padStart(2, '0')}h`, getX(hr), pad.top + chartH + 10);
-      });
-
-      // Ponto ativo (hover ou selecionado), somente quando não há faixa de intervalo ativa
-      if (!currentRange || currentRange.startHour === currentRange.endHour) {
+        // Ponto selecionado único com linha guia pontilhada e tooltip
         const targetHour = (this.hoveredHour !== null && !this.isDragging) ? this.hoveredHour : this.selectedHour;
         if (targetHour >= 0 && targetHour < points.length) {
           const ap = points[targetHour];
@@ -338,7 +391,7 @@
           ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.moveTo(ap.x, pad.top);
-          ctx.lineTo(ap.x, pad.top + chartH);
+          ctx.lineTo(ap.x, yAxis);
           ctx.stroke();
           ctx.restore();
 
@@ -358,10 +411,32 @@
           this.drawCleanTooltip(ap, colors, pad, w);
         }
       }
+
+      // 6. Rótulo no final da reta do gráfico (à direita do ponto das 23h):
+      // Temp.
+      // Int. (°C)
+      const lastPoint = points[points.length - 1];
+      ctx.fillStyle = colors.accent;
+      ctx.font = `600 10.5px ${this.options.fontFamily}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('Temp.', lastPoint.x + 8, lastPoint.y - 1);
+      ctx.textBaseline = 'top';
+      ctx.fillText('Int. (°C)', lastPoint.x + 8, lastPoint.y + 1);
+
+      // 7. Labels do eixo X: Opção B simétrica (00h, 03h, 06h, 09h, 12h, 15h, 18h, 21h)
+      ctx.fillStyle = colors.text;
+      ctx.font = `500 11px ${this.options.fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      const hoursX = [0, 3, 6, 9, 12, 15, 18, 21];
+      hoursX.forEach(hr => {
+        ctx.fillText(`${String(hr).padStart(2, '0')}h`, getX(hr), yAxis + 9);
+      });
     }
 
-    // Spline cúbica suave (Catmull-Rom convertida para Bezier)
     drawSpline(ctx, points) {
+      if (!points.length) return;
       for (let i = 0; i < points.length - 1; i++) {
         const p0 = points[Math.max(0, i - 1)];
         const p1 = points[i];
@@ -375,7 +450,6 @@
       }
     }
 
-    // Tooltip simplificado: apenas o valor em °C
     drawCleanTooltip(point, colors, pad, w) {
       const ctx = this.ctx;
       const text = `${point.val.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} °C`;
@@ -408,42 +482,6 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(text, pillX + pillW / 2, pillY + pillH / 2);
-    }
-
-    // Pill de variação do intervalo selecionado (estilo Google Finance)
-    drawRangePill(range, delta, deltaPct, xStart, xEnd, pad, colors) {
-      const ctx = this.ctx;
-      const sign = delta >= 0 ? '+' : '';
-      const arrow = delta > 0 ? '▲' : (delta < 0 ? '▼' : '—');
-      const startStr = `${String(range.startHour).padStart(2, '0')}h`;
-      const endStr = `${String(range.endHour).padStart(2, '0')}h`;
-      const text = `${startStr}–${endStr}: ${sign}${delta.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} °C (${sign}${deltaPct.toFixed(2)}%) ${arrow}`;
-
-      ctx.font = `600 11px ${this.options.fontFamily}`;
-      const pillW = ctx.measureText(text).width + 20;
-      const pillH = 24;
-      const midX = (xStart + xEnd) / 2;
-      let pillX = midX - pillW / 2;
-      if (pillX < pad.left) pillX = pad.left;
-      if (pillX + pillW > this.width - pad.right) pillX = this.width - pad.right - pillW;
-
-      ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,0.15)';
-      ctx.shadowBlur = 8;
-      ctx.shadowOffsetY = 2;
-      ctx.beginPath();
-      this.roundRect(ctx, pillX, pad.top + 4, pillW, pillH, 12);
-      ctx.fillStyle = colors.cardBg;
-      ctx.fill();
-      ctx.strokeStyle = delta > 0 ? colors.alertHeat : (delta < 0 ? colors.comfortCool : colors.cardBorder);
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-      ctx.restore();
-
-      ctx.fillStyle = delta > 0 ? colors.alertHeat : (delta < 0 ? colors.comfortCool : colors.textStrong);
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(text, pillX + pillW / 2, pad.top + 4 + pillH / 2);
     }
 
     roundRect(ctx, x, y, width, height, radius) {

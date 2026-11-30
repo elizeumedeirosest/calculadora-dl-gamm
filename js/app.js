@@ -1,4 +1,4 @@
-// Orquestrador da aplicação: estado, inputs, medição de intervalo e exportações
+// Orquestrador da aplicação: estado, inputs, análise de período e exportações
 
 document.addEventListener('DOMContentLoaded', () => {
   'use strict';
@@ -17,17 +17,14 @@ document.addEventListener('DOMContentLoaded', () => {
     metricEffect: document.getElementById('metricEffect'),
     metricEta: document.getElementById('metricEta'),
     metricTemp: document.getElementById('metricTemp'),
+    statAvgTitle: document.getElementById('statAvgTitle'),
     statAvg: document.getElementById('statAvg'),
+    statPeakTitle: document.getElementById('statPeakTitle'),
     statPeak: document.getElementById('statPeak'),
+    statTroughTitle: document.getElementById('statTroughTitle'),
     statTrough: document.getElementById('statTrough'),
+    statAmplitudeTitle: document.getElementById('statAmplitudeTitle'),
     statAmplitude: document.getElementById('statAmplitude'),
-    rangeBanner: document.getElementById('rangeBanner'),
-    rangeHours: document.getElementById('rangeHours'),
-    rangeDelta: document.getElementById('rangeDelta'),
-    rangeAvg: document.getElementById('rangeAvg'),
-    rangeMax: document.getElementById('rangeMax'),
-    rangeMin: document.getElementById('rangeMin'),
-    btnClearRange: document.getElementById('btnClearRange'),
     chartCanvas: document.getElementById('gammChart'),
     chartLegendCaption: document.getElementById('chartLegendCaption'),
     btnCopy: document.getElementById('btnCopy'),
@@ -45,7 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
     activeRangeStats: null
   };
 
-  // Preenche o seletor de horas de 00:00 a 23:00 sem período do dia
+  // Preenche o seletor de horas de 00:00 a 23:00
   function initHourOptions() {
     dom.hourSelect.innerHTML = '';
     for (let h = 0; h < 24; h++) {
@@ -57,50 +54,61 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // Atualiza os 4 cartões de estatísticas (24h ou período selecionado)
+  function updateSummaryCards() {
+    if (state.activeRangeStats) {
+      const s = state.activeRangeStats;
+      const startStr = `${String(s.startHour).padStart(2, '0')}h`;
+      const endStr = `${String(s.endHour).padStart(2, '0')}h`;
+      const tag = ` (${startStr}–${endStr})`;
+
+      dom.statAvgTitle.textContent = `Média${tag}`;
+      dom.statAvg.textContent = `${GAMMModel.formatPtBR(s.avg, 2)} °C`;
+
+      dom.statPeakTitle.textContent = `Máxima${tag}`;
+      dom.statPeak.textContent = `${GAMMModel.formatPtBR(s.max, 2)} °C`;
+
+      dom.statTroughTitle.textContent = `Mínima${tag}`;
+      dom.statTrough.textContent = `${GAMMModel.formatPtBR(s.min, 2)} °C`;
+
+      const sign = s.delta >= 0 ? '+' : '';
+      dom.statAmplitudeTitle.textContent = `Variação${tag}`;
+      dom.statAmplitude.textContent = `Δ ${sign}${GAMMModel.formatPtBR(s.delta, 2)} °C (${sign}${s.deltaPct.toFixed(2)}%)`;
+    } else if (state.dailyResults) {
+      dom.statAvgTitle.textContent = 'Média';
+      dom.statAvg.textContent = `${GAMMModel.formatPtBR(state.dailyResults.average, 2)} °C`;
+
+      dom.statPeakTitle.textContent = 'Máxima';
+      dom.statPeak.textContent = `${GAMMModel.formatPtBR(state.dailyResults.max, 2)} °C (${String(state.dailyResults.peakHour).padStart(2, '0')}h)`;
+
+      dom.statTroughTitle.textContent = 'Mínima';
+      dom.statTrough.textContent = `${GAMMModel.formatPtBR(state.dailyResults.min, 2)} °C (${String(state.dailyResults.troughHour).padStart(2, '0')}h)`;
+
+      dom.statAmplitudeTitle.textContent = 'Amplitude';
+      dom.statAmplitude.textContent = `Δ ${GAMMModel.formatPtBR(state.dailyResults.amplitude, 2)} °C (${state.dailyResults.variationPct.toFixed(2)}%)`;
+    }
+  }
+
   const chartEngine = new GAMMChart(dom.chartCanvas, {
     onHourSelect: (newHour) => {
       state.hour = newHour;
+      state.activeRangeStats = null;
       dom.hourSelect.value = newHour;
       updateCalculation();
     },
     onRangeSelect: (range) => {
       if (!range || !state.dailyResults) {
         state.activeRangeStats = null;
-        if (dom.rangeBanner) dom.rangeBanner.style.display = 'none';
+        updateSummaryCards();
         return;
       }
       const stats = GAMMModel.calculateRangeStats(state.dailyResults.series, range.startHour, range.endHour);
       state.activeRangeStats = stats;
-      renderRangeBanner(stats);
+      updateSummaryCards();
     }
   });
 
-  // Exibe o painel de análise de intervalo (estilo Google Finance)
-  function renderRangeBanner(stats) {
-    if (!dom.rangeBanner || !stats) return;
-    const startStr = `${String(stats.startHour).padStart(2, '0')}:00`;
-    const endStr = `${String(stats.endHour).padStart(2, '0')}:00`;
-    dom.rangeHours.textContent = `${startStr} às ${endStr}`;
-
-    const sign = stats.delta >= 0 ? '+' : '';
-    const arrow = stats.delta > 0 ? '▲' : (stats.delta < 0 ? '▼' : '—');
-    dom.rangeDelta.textContent = `${sign}${GAMMModel.formatPtBR(stats.delta, 2)} °C (${sign}${stats.deltaPct.toFixed(2)}%) ${arrow}`;
-    dom.rangeDelta.style.color = stats.delta > 0 ? 'var(--accent-orange)' : (stats.delta < 0 ? 'var(--accent-emerald)' : 'var(--text-primary)');
-    dom.rangeAvg.textContent = `${GAMMModel.formatPtBR(stats.avg, 2)} °C`;
-    dom.rangeMax.textContent = `${GAMMModel.formatPtBR(stats.max, 2)} °C`;
-    dom.rangeMin.textContent = `${GAMMModel.formatPtBR(stats.min, 2)} °C`;
-    dom.rangeBanner.style.display = 'block';
-  }
-
-  if (dom.btnClearRange) {
-    dom.btnClearRange.addEventListener('click', () => {
-      chartEngine.clearRange();
-      state.activeRangeStats = null;
-      dom.rangeBanner.style.display = 'none';
-    });
-  }
-
-  // Alterna entre tema claro e escuro com persistência no localStorage
+  // Alterna entre tema claro e escuro
   function initTheme() {
     const saved = localStorage.getItem('gamm_theme');
     const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -161,24 +169,21 @@ document.addEventListener('DOMContentLoaded', () => {
         dom.heroVsAvgBadge.style.color = '#34c759';
       }
 
-      // Métricas técnicas (na aba da sanfona)
+      // Métricas técnicas da aba recolhida
       if (dom.metricEffect) dom.metricEffect.textContent = GAMMModel.formatPtBR(state.currentPred.f, 8);
       if (dom.metricEta) dom.metricEta.textContent = GAMMModel.formatPtBR(state.currentPred.eta, 6);
       if (dom.metricTemp) dom.metricTemp.textContent = `${GAMMModel.formatPtBR(tempVal, 2)} °C`;
 
-      // Resumo diário com 2 casas decimais
-      dom.statAvg.textContent = `${GAMMModel.formatPtBR(state.dailyResults.average, 2)} °C`;
-      dom.statPeak.textContent = `${GAMMModel.formatPtBR(state.dailyResults.max, 2)} °C (${String(state.dailyResults.peakHour).padStart(2, '0')}h)`;
-      dom.statTrough.textContent = `${GAMMModel.formatPtBR(state.dailyResults.min, 2)} °C (${String(state.dailyResults.troughHour).padStart(2, '0')}h)`;
-      dom.statAmplitude.textContent = `Δ ${GAMMModel.formatPtBR(state.dailyResults.amplitude, 2)} °C (${state.dailyResults.variationPct.toFixed(2)}%)`;
-
       chartEngine.setData(state.dailyResults, state.hour);
 
       if (state.activeRangeStats) {
-        const updated = GAMMModel.calculateRangeStats(state.dailyResults.series, state.activeRangeStats.startHour, state.activeRangeStats.endHour);
-        state.activeRangeStats = updated;
-        renderRangeBanner(updated);
+        state.activeRangeStats = GAMMModel.calculateRangeStats(
+          state.dailyResults.series,
+          state.activeRangeStats.startHour,
+          state.activeRangeStats.endHour
+        );
       }
+      updateSummaryCards();
 
     } catch (err) {
       console.error(err);
@@ -221,16 +226,13 @@ document.addEventListener('DOMContentLoaded', () => {
     chip.addEventListener('click', () => handleTempChange(Number(chip.dataset.temp)));
   });
 
-  // Copia resumo prático em linguagem clara para granjas e técnicos
+  // Copia resumo prático em linguagem clara
   dom.btnCopy.addEventListener('click', async () => {
     if (!state.currentPred || !state.dailyResults) return;
 
     const hourStr = `${String(state.hour).padStart(2, '0')}:00`;
     const diffPct = ((state.currentPred.tempInterna - state.dailyResults.average) / state.dailyResults.average) * 100;
     const sign = diffPct >= 0 ? '+' : '';
-    const status = diffPct >= 0
-      ? `Alerta de Calor (${sign}${diffPct.toFixed(2)}% vs. média)`
-      : `Conforto Térmico (${diffPct.toFixed(2)}% vs. média)`;
 
     const lines = [
       `🐷 TEMPERATURA INTERNA ESTIMADA — FÊMEAS SUÍNAS LACTANTES`,
@@ -273,20 +275,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Exporta CSV com separador ponto e vírgula e vírgula decimal (padrão Excel Brasil)
+  // Exporta CSV com formato compatível com Excel Brasil
   dom.btnExportCSV.addEventListener('click', () => {
     if (!state.dailyResults || !state.dailyResults.series) return;
 
-    const headers = ['Hora', 'Temp_Ar_1h_Antes_C', 'Temp_Interna_Estimada_C', 'Situacao_Termica', 'Efeito_Horario', 'Preditor_Linear'];
+    const headers = ['Hora', 'Temp_Ar_1h_Antes_C', 'Temp_Interna_Estimada_C', 'Variacao_vs_Media', 'Efeito_Horario', 'Preditor_Linear'];
     const rows = [headers.join(';')];
 
     state.dailyResults.series.forEach(item => {
-      const isAbove = item.tempInterna >= state.dailyResults.average;
+      const diff = ((item.tempInterna - state.dailyResults.average) / state.dailyResults.average) * 100;
+      const s = diff >= 0 ? '+' : '';
       rows.push([
         `${String(item.hour).padStart(2, '0')}:00`,
         item.temp.toFixed(2).replace('.', ','),
         item.tempInterna.toFixed(2).replace('.', ','),
-        isAbove ? 'Acima da Media (Alerta)' : 'Abaixo da Media (Conforto)',
+        `${s}${diff.toFixed(2).replace('.', ',')}%`,
         item.f.toFixed(8).replace('.', ','),
         item.eta.toFixed(6).replace('.', ',')
       ].join(';'));

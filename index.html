@@ -138,7 +138,7 @@
           </div>
         </div>
 
-        <!-- Painel Direito: Gráfico com Medição por Arrasto (Google Finance) -->
+        <!-- Painel Direito: Gráfico com Medição por Período -->
         <div class="panel-visualization">
           <div class="apple-card">
             <div class="card-header">
@@ -155,65 +155,32 @@
               </button>
             </div>
 
-            <!-- Banner Flutuante de Intervalo Selecionado (Estilo Google Finance / BBAS3) -->
-            <div id="rangeBanner" class="range-banner" style="display:none;">
-              <div class="range-banner-header">
-                <div class="range-banner-title">
-                  <span class="range-badge">ANÁLISE DO PERÍODO</span>
-                  <span id="rangeHours" class="range-hours">11:00 às 15:00</span>
-                </div>
-                <button id="btnClearRange" class="btn-clear-range" type="button" title="Limpar medição">✕ Fechar</button>
-              </div>
-              <div class="range-stats-grid">
-                <div class="range-stat-item">
-                  <span class="range-stat-label">Variação no Período (Δ)</span>
-                  <strong id="rangeDelta" class="range-stat-val">+0,38 °C (+0,96%) ▲</strong>
-                </div>
-                <div class="range-stat-item">
-                  <span class="range-stat-label">Média no Período</span>
-                  <strong id="rangeAvg" class="range-stat-val">39,95 °C</strong>
-                </div>
-                <div class="range-stat-item">
-                  <span class="range-stat-label">Máxima</span>
-                  <strong id="rangeMax" class="range-stat-val">40,05 °C</strong>
-                </div>
-                <div class="range-stat-item">
-                  <span class="range-stat-label">Mínima</span>
-                  <strong id="rangeMin" class="range-stat-val">39,76 °C</strong>
-                </div>
-              </div>
-            </div>
-
             <!-- Canvas Interativo -->
             <div class="chart-container">
               <canvas id="gammChart" role="img" aria-label="Gráfico interativo da dinâmica da temperatura interna ao longo das 24 horas"></canvas>
             </div>
 
-            <!-- Legenda e Instruções -->
+            <!-- Instruções -->
             <div class="chart-legend-row">
-              <span id="chartLegendCaption">Clique em uma hora ou arraste para medir a variação entre horários (estilo bolsa de valores).</span>
-              <div class="legend-badge">
-                <span class="legend-dot" style="background-color: var(--accent-blue);"></span>
-                <span>Temperatura interna (°C)</span>
-              </div>
+              <span id="chartLegendCaption">Clique em uma hora ou arraste para analisar um período.</span>
             </div>
 
-            <!-- Resumo Estatístico Diário Padronizado (Média, Máxima, Mínima, Amplitude) -->
+            <!-- Resumo Estatístico Padronizado (Atualiza dinamicamente no período selecionado) -->
             <div class="summary-stats-bar">
               <div class="stat-card">
-                <div class="stat-card-title">Média</div>
+                <div id="statAvgTitle" class="stat-card-title">Média</div>
                 <div id="statAvg" class="stat-card-num">—</div>
               </div>
               <div class="stat-card">
-                <div class="stat-card-title">Máxima</div>
+                <div id="statPeakTitle" class="stat-card-title">Máxima</div>
                 <div id="statPeak" class="stat-card-num" style="color: var(--accent-orange);">—</div>
               </div>
               <div class="stat-card">
-                <div class="stat-card-title">Mínima</div>
+                <div id="statTroughTitle" class="stat-card-title">Mínima</div>
                 <div id="statTrough" class="stat-card-num" style="color: var(--accent-emerald);">—</div>
               </div>
               <div class="stat-card">
-                <div class="stat-card-title">Amplitude</div>
+                <div id="statAmplitudeTitle" class="stat-card-title">Amplitude</div>
                 <div id="statAmplitude" class="stat-card-num">—</div>
               </div>
             </div>
