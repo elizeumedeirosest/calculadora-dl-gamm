@@ -678,22 +678,6 @@ canvas#gammChart {
   align-items: center;
 }
 
-/* Info Tooltip Trigger */
-.info-tooltip-trigger {
-  font-size: 0.85rem;
-  cursor: help;
-  display: inline-block;
-  margin-left: 4px;
-  opacity: 0.75;
-  transition: opacity var(--transition-fast), transform var(--transition-fast);
-}
-
-.info-tooltip-trigger:hover,
-.info-tooltip-trigger:focus {
-  opacity: 1;
-  transform: scale(1.15);
-}
-
 /* Range Measurement Banner (Google Finance / BBAS3 Style) */
 .range-banner {
   background: var(--bg-tertiary);

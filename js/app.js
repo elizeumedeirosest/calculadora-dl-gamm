@@ -149,15 +149,14 @@ document.addEventListener('DOMContentLoaded', () => {
       dom.heroPredValue.textContent = `${GAMMModel.formatPtBR(state.currentPred.tempInterna, 2)} °C`;
       dom.heroPredSubtext.textContent = `Previsão pontual às ${String(state.hour).padStart(2, '0')}:00 com temperatura do ar de ${GAMMModel.formatPtBR(tempVal, 2)} °C.`;
 
-      // Badge de alerta térmico: laranja se acima da média (calor), verde se abaixo (conforto)
+      // Badge de variação vs. média: laranja se acima da média, verde se abaixo
       const diffPct = ((state.currentPred.tempInterna - state.dailyResults.average) / state.dailyResults.average) * 100;
       const sign = diffPct >= 0 ? '+' : '';
+      dom.heroVsAvgBadge.textContent = `${sign}${diffPct.toFixed(2)}% vs. média`;
       if (diffPct >= 0) {
-        dom.heroVsAvgBadge.textContent = `${sign}${diffPct.toFixed(2)}% vs. média (alerta de calor)`;
         dom.heroVsAvgBadge.style.backgroundColor = 'rgba(255, 149, 0, 0.15)';
         dom.heroVsAvgBadge.style.color = '#ff9500';
       } else {
-        dom.heroVsAvgBadge.textContent = `${diffPct.toFixed(2)}% vs. média (conforto)`;
         dom.heroVsAvgBadge.style.backgroundColor = 'rgba(52, 199, 89, 0.15)';
         dom.heroVsAvgBadge.style.color = '#34c759';
       }
@@ -237,8 +236,7 @@ document.addEventListener('DOMContentLoaded', () => {
       `🐷 TEMPERATURA INTERNA ESTIMADA — FÊMEAS SUÍNAS LACTANTES`,
       `Horário: ${hourStr}`,
       `Temperatura do Ar (1h antes): ${GAMMModel.formatPtBR(state.temp, 2)} °C`,
-      `Temperatura Interna Estimada: ${GAMMModel.formatPtBR(state.currentPred.tempInterna, 2)} °C`,
-      `Condição Térmica: ${status}`,
+      `Temperatura Interna Estimada: ${GAMMModel.formatPtBR(state.currentPred.tempInterna, 2)} °C (${sign}${diffPct.toFixed(2)}% vs. média)`,
       ``,
       `📊 RESUMO DO DIA (24h)`,
       `Média: ${GAMMModel.formatPtBR(state.dailyResults.average, 2)} °C`,
