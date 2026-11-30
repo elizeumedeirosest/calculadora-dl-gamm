@@ -17,7 +17,7 @@
       this.options = Object.assign({
         onHourSelect: null,
         onRangeSelect: null,
-        padding: { top: 34, right: 32, bottom: 42, left: 52 },
+        padding: { top: 32, right: 64, bottom: 42, left: 52 },
         fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif'
       }, options);
 
@@ -208,7 +208,7 @@
         accent: isDark ? '#2997ff' : '#0071e3',
         dimLine: isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(0, 0, 0, 0.22)',
         dimFill: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(0, 0, 0, 0.03)',
-        axisLine: isDark ? '#ffffff' : '#000000',
+        axisLine: isDark ? 'rgba(255, 255, 255, 0.22)' : 'rgba(0, 0, 0, 0.16)',
         meanLine: isDark ? 'rgba(255, 255, 255, 0.50)' : 'rgba(0, 0, 0, 0.40)',
         rangeBorder: isDark ? 'rgba(41, 151, 255, 0.70)' : 'rgba(0, 113, 227, 0.60)',
         rangeFill: isDark ? 'rgba(41, 151, 255, 0.18)' : 'rgba(0, 113, 227, 0.12)',
@@ -440,14 +440,15 @@
         }
       }
 
-      // 6. Legenda por extenso posicionada elegantemente acima do final da curva
+      // 6. Legenda abreviada posicionada no final da curva
       const lastPoint = points[points.length - 1];
       ctx.fillStyle = colors.accent;
-      ctx.font = `600 11px ${this.options.fontFamily}`;
-      ctx.textAlign = 'right';
+      ctx.font = `600 10.5px ${this.options.fontFamily}`;
+      ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      const labelY = lastPoint.y - 10 < pad.top + 16 ? lastPoint.y + 20 : lastPoint.y - 10;
-      ctx.fillText('Temperatura Interna (°C)', lastPoint.x, labelY);
+      ctx.fillText('Temp.', lastPoint.x + 8, lastPoint.y - 1);
+      ctx.textBaseline = 'top';
+      ctx.fillText('Int. (°C)', lastPoint.x + 8, lastPoint.y + 1);
 
       // 7. Labels do eixo X com deslocamento suave para a direita (afastando o 00h da margem)
       ctx.fillStyle = colors.text;
@@ -548,14 +549,18 @@
     }
 
     roundRect(ctx, x, y, width, height, radius) {
+      if (typeof ctx.roundRect === 'function') {
+        ctx.beginPath();
+        ctx.roundRect(x, y, width, height, radius);
+        ctx.closePath();
+        return;
+      }
       ctx.beginPath();
       ctx.moveTo(x + radius, y);
       ctx.lineTo(x + width - radius, y);
       ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
       ctx.lineTo(x + width, y + height - radius);
       ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
-      ctx.lineTo(x + radius, y + height);
-      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
       ctx.lineTo(x + radius, y + height);
       ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
       ctx.lineTo(x, y + radius);
