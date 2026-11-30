@@ -4,7 +4,7 @@ Aplicação web estática para predição da **Temperatura Interna Estimada** de
 
 ---
 
-### 📐 Modelo Matemático
+### Modelo Matemático
 
 $$\text{Temp\_Interna} = \exp\left(3.63582407228194 + 0.00190529792843674 \times \text{Temp} + f(\text{hora})\right)$$
 
