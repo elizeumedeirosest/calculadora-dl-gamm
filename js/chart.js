@@ -1,5 +1,5 @@
 // Motor de gráfico canvas interativo
-// Suporte a seleção de intervalo por arrasto, linha média com destaque e rótulo no final da curva
+// Renderiza curva contínua, seleção por arrasto com barras tracejadas e pill flutuante
 
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -17,7 +17,7 @@
       this.options = Object.assign({
         onHourSelect: null,
         onRangeSelect: null,
-        padding: { top: 32, right: 72, bottom: 44, left: 56 },
+        padding: { top: 34, right: 32, bottom: 42, left: 52 },
         fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif'
       }, options);
 
@@ -106,7 +106,7 @@
         this.render();
       });
 
-      // Suporte touch
+      // Suporte touch para telas móveis
       let touchStartX = 0;
       let hasTouchMoved = false;
 
@@ -171,7 +171,7 @@
       const rect = this.canvas.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
       this.width = rect.width || 800;
-      this.height = rect.height || 260;
+      this.height = rect.height || 280;
       this.canvas.width = Math.floor(this.width * dpr);
       this.canvas.height = Math.floor(this.height * dpr);
       this.ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -206,15 +206,19 @@
       return {
         isDark,
         accent: isDark ? '#2997ff' : '#0071e3',
-        dimLine: isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(0, 0, 0, 0.20)',
+        dimLine: isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(0, 0, 0, 0.22)',
         dimFill: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(0, 0, 0, 0.03)',
-        axisLine: isDark ? 'rgba(255, 255, 255, 0.22)' : 'rgba(0, 0, 0, 0.16)',
-        meanLine: isDark ? 'rgba(255, 255, 255, 0.45)' : 'rgba(0, 0, 0, 0.35)',
+        axisLine: isDark ? '#ffffff' : '#000000',
+        meanLine: isDark ? 'rgba(255, 255, 255, 0.50)' : 'rgba(0, 0, 0, 0.40)',
+        rangeBorder: isDark ? 'rgba(41, 151, 255, 0.70)' : 'rgba(0, 113, 227, 0.60)',
+        rangeFill: isDark ? 'rgba(41, 151, 255, 0.18)' : 'rgba(0, 113, 227, 0.12)',
         text: isDark ? '#86868b' : '#6e6e73',
         textStrong: isDark ? '#f5f5f7' : '#1d1d1f',
         cardBg: isDark ? 'rgba(28, 28, 30, 0.96)' : 'rgba(255, 255, 255, 0.96)',
         cardBorder: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(0, 0, 0, 0.1)',
-        activeRing: isDark ? '#000000' : '#ffffff'
+        activeRing: isDark ? '#000000' : '#ffffff',
+        alertHeat: '#ff9500',
+        comfortCool: '#34c759'
       };
     }
 
@@ -228,6 +232,7 @@
       const pad = this.options.padding;
       const chartW = w - pad.left - pad.right;
       const chartH = h - pad.top - pad.bottom;
+      const yAxis = pad.top + chartH;
 
       ctx.clearRect(0, 0, w, h);
 
@@ -241,7 +246,7 @@
       const getX = (hour) => pad.left + (hour / 23) * chartW;
       const getY = (val) => pad.top + ((yMax - val) / (yMax - yMin)) * chartH;
 
-      // 1. Labels do eixo Y (com 2 casas decimais, sem linhas cruzando)
+      // 1. Labels do eixo Y com 2 casas
       const gridSteps = 3;
       ctx.fillStyle = colors.text;
       ctx.font = `500 11px ${this.options.fontFamily}`;
@@ -254,22 +259,21 @@
         ctx.fillText(val.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '°', pad.left - 8, y);
       }
 
-      // 2. Linha física do Eixo X na base do gráfico (em tom cinza visível)
-      const yAxis = pad.top + chartH;
+      // 2. Linha do Eixo X preta (no claro) ou branca (no escuro)
       ctx.beginPath();
       ctx.moveTo(pad.left, yAxis);
       ctx.lineTo(pad.left + chartW, yAxis);
       ctx.strokeStyle = colors.axisLine;
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      // 3. Linha da Média com mais destaque e contraste (sem rótulo numérico por cima)
+      // 3. Linha da Média com destaque e contraste reforçado
       if (this.summary && this.summary.average) {
         const yAvg = getY(this.summary.average);
         ctx.save();
         ctx.setLineDash([4, 4]);
         ctx.strokeStyle = colors.meanLine;
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.moveTo(pad.left, yAvg);
         ctx.lineTo(pad.left + chartW, yAvg);
@@ -298,15 +302,15 @@
 
       const hasRange = currentRange && currentRange.startHour !== currentRange.endHour;
 
-      // 5. Renderização da curva e preenchimento
+      // 5. Renderização da curva e seleção de intervalo
       if (hasRange) {
-        // Modo Seleção de Intervalo:
-        // A curva inteira fica em cinza suave e a parte selecionada fica em azul vivo com preenchimento em destaque
         const startIdx = currentRange.startHour;
         const endIdx = currentRange.endHour;
         const selectedPoints = points.slice(startIdx, endIdx + 1);
+        const xStart = points[startIdx].x;
+        const xEnd = points[endIdx].x;
 
-        // Preenchimento de fundo cinza suave na área total
+        // Fundo suave na área total
         ctx.beginPath();
         ctx.moveTo(points[0].x, yAxis);
         ctx.lineTo(points[0].x, points[0].y);
@@ -316,7 +320,7 @@
         ctx.fillStyle = colors.dimFill;
         ctx.fill();
 
-        // Linha base em cinza suave para o gráfico todo
+        // Linha completa em tom cinza suave
         ctx.beginPath();
         ctx.moveTo(points[0].x, points[0].y);
         this.drawSpline(ctx, points);
@@ -324,7 +328,11 @@
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        // Preenchimento em destaque azul vivo somente na área selecionada
+        // Sombra de preenchimento na área selecionada
+        ctx.fillStyle = colors.rangeFill;
+        ctx.fillRect(xStart, pad.top, xEnd - xStart, chartH);
+
+        // Preenchimento gradiente azul sob o trecho selecionado
         const fillGrad = ctx.createLinearGradient(0, pad.top, 0, yAxis);
         fillGrad.addColorStop(0, colors.isDark ? 'rgba(41, 151, 255, 0.35)' : 'rgba(0, 113, 227, 0.25)');
         fillGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
@@ -338,7 +346,7 @@
         ctx.fillStyle = fillGrad;
         ctx.fill();
 
-        // Linha em azul vivo na parte selecionada
+        // Trecho selecionado da curva em azul vivo
         ctx.beginPath();
         ctx.moveTo(selectedPoints[0].x, selectedPoints[0].y);
         this.drawSpline(ctx, selectedPoints);
@@ -346,7 +354,20 @@
         ctx.lineWidth = 3;
         ctx.stroke();
 
-        // Nós nas extremidades da seleção
+        // Barras verticais tracejadas de início e fim da seleção
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = colors.rangeBorder;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(xStart, pad.top);
+        ctx.lineTo(xStart, yAxis);
+        ctx.moveTo(xEnd, pad.top);
+        ctx.lineTo(xEnd, yAxis);
+        ctx.stroke();
+        ctx.restore();
+
+        // Nós nas extremidades selecionadas
         [selectedPoints[0], selectedPoints[selectedPoints.length - 1]].forEach(p => {
           ctx.beginPath();
           ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
@@ -357,6 +378,13 @@
           ctx.fillStyle = colors.activeRing;
           ctx.fill();
         });
+
+        // Pill flutuante no topo do gráfico com horário e variação (resgatado)
+        const pStart = points[startIdx];
+        const pEnd = points[endIdx];
+        const delta = pEnd.val - pStart.val;
+        const deltaPct = (delta / pStart.val) * 100;
+        this.drawRangePill(currentRange, delta, deltaPct, xStart, xEnd, pad, colors);
 
       } else {
         // Modo Normal (24h)
@@ -412,26 +440,25 @@
         }
       }
 
-      // 6. Rótulo no final da reta do gráfico (à direita do ponto das 23h):
-      // Temp.
-      // Int. (°C)
+      // 6. Legenda por extenso posicionada elegantemente acima do final da curva
       const lastPoint = points[points.length - 1];
       ctx.fillStyle = colors.accent;
-      ctx.font = `600 10.5px ${this.options.fontFamily}`;
-      ctx.textAlign = 'left';
+      ctx.font = `600 11px ${this.options.fontFamily}`;
+      ctx.textAlign = 'right';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('Temp.', lastPoint.x + 8, lastPoint.y - 1);
-      ctx.textBaseline = 'top';
-      ctx.fillText('Int. (°C)', lastPoint.x + 8, lastPoint.y + 1);
+      const labelY = lastPoint.y - 10 < pad.top + 16 ? lastPoint.y + 20 : lastPoint.y - 10;
+      ctx.fillText('Temperatura Interna (°C)', lastPoint.x, labelY);
 
-      // 7. Labels do eixo X: Opção B simétrica (00h, 03h, 06h, 09h, 12h, 15h, 18h, 21h)
+      // 7. Labels do eixo X com deslocamento suave para a direita (afastando o 00h da margem)
       ctx.fillStyle = colors.text;
       ctx.font = `500 11px ${this.options.fontFamily}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       const hoursX = [0, 3, 6, 9, 12, 15, 18, 21];
+      const xShift = 6; // Desloca suavemente para a direita
+
       hoursX.forEach(hr => {
-        ctx.fillText(`${String(hr).padStart(2, '0')}h`, getX(hr), yAxis + 9);
+        ctx.fillText(`${String(hr).padStart(2, '0')}h`, getX(hr) + xShift, yAxis + 9);
       });
     }
 
@@ -484,6 +511,42 @@
       ctx.fillText(text, pillX + pillW / 2, pillY + pillH / 2);
     }
 
+    // Pill flutuante que exibe horário e variação da seleção no topo do gráfico
+    drawRangePill(range, delta, deltaPct, xStart, xEnd, pad, colors) {
+      const ctx = this.ctx;
+      const sign = delta >= 0 ? '+' : '';
+      const arrow = delta > 0 ? '▲' : (delta < 0 ? '▼' : '—');
+      const startStr = `${String(range.startHour).padStart(2, '0')}h`;
+      const endStr = `${String(range.endHour).padStart(2, '0')}h`;
+      const text = `${startStr}–${endStr}: ${sign}${delta.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} °C (${sign}${deltaPct.toFixed(2)}%) ${arrow}`;
+
+      ctx.font = `600 11px ${this.options.fontFamily}`;
+      const pillW = ctx.measureText(text).width + 20;
+      const pillH = 24;
+      const midX = (xStart + xEnd) / 2;
+      let pillX = midX - pillW / 2;
+      if (pillX < pad.left) pillX = pad.left;
+      if (pillX + pillW > this.width - pad.right) pillX = this.width - pad.right - pillW;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.15)';
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 2;
+      ctx.beginPath();
+      this.roundRect(ctx, pillX, pad.top + 4, pillW, pillH, 12);
+      ctx.fillStyle = colors.cardBg;
+      ctx.fill();
+      ctx.strokeStyle = delta > 0 ? colors.alertHeat : (delta < 0 ? colors.comfortCool : colors.cardBorder);
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = delta > 0 ? colors.alertHeat : (delta < 0 ? colors.comfortCool : colors.textStrong);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, pillX + pillW / 2, pad.top + 4 + pillH / 2);
+    }
+
     roundRect(ctx, x, y, width, height, radius) {
       ctx.beginPath();
       ctx.moveTo(x + radius, y);
@@ -491,6 +554,8 @@
       ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
       ctx.lineTo(x + width, y + height - radius);
       ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
       ctx.lineTo(x + radius, y + height);
       ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
       ctx.lineTo(x, y + radius);
