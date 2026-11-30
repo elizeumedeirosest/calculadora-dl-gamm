@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-  <meta name="description" content="Calculadora científica de predição de DL baseada em modelo GAMM com spline cíclica horária e correlação AR(1).">
+  <meta name="description" content="Calculadora de predição da temperatura interna de fêmeas suínas lactantes com base no ciclo horário e temperatura ambiente.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   
-  <title>Calculadora de Predição de DL | Modelo GAMM</title>
+  <title>Calculadora de Predição da Temperatura Interna de Fêmeas Suínas Lactantes</title>
   
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="css/tokens.css">
@@ -17,16 +17,15 @@
 </head>
 <body>
 
-  <!-- Barra de Navegação Superior Translúcida (Apple Style) -->
+  <!-- Barra de Navegação Superior Translúcida -->
   <header class="site-header">
     <div class="container nav-wrap">
       <a href="#" class="brand" aria-label="Início">
         <div class="brand-icon">
-          <img src="assets/favicon.svg" alt="Ícone da Calculadora GAMM" width="30" height="30">
+          <img src="assets/favicon.svg" alt="Ícone da Calculadora" width="30" height="30">
         </div>
         <div class="brand-title">
-          Preditor DL
-          <span class="brand-badge">GAMM • AR(1)</span>
+          Temperatura Interna Suína
         </div>
       </a>
 
@@ -52,13 +51,10 @@
     </div>
   </header>
 
-  <!-- Hero Section -->
+  <!-- Hero Section (Direto e Sem Jargão Estatístico no Topo) -->
   <section class="hero-section">
     <div class="container">
-      <h1 class="hero-title">Calculadora de Predição de DL</h1>
-      <p class="hero-desc">
-        Estimativa da média condicional com base no modelo <strong>GAMM</strong> com efeito horário cíclico e estrutura autorregressiva AR(1).
-      </p>
+      <h1 class="hero-title">Calculadora de Predição da Temperatura Interna de Fêmeas Suínas Lactantes</h1>
     </div>
   </section>
 
@@ -67,72 +63,59 @@
     <div class="container">
       <div class="app-grid">
         
-        <!-- Painel Esquerdo: Parâmetros e Resultado Imediato -->
+        <!-- Painel Esquerdo: Parâmetros e Temperatura Estimada -->
         <div class="panel-controls">
           <div class="apple-card">
             <div class="card-header">
               <div>
                 <h2 class="card-title">Configurar Parâmetros</h2>
-                <div class="card-subtitle">Ajuste os fatores do cenário preditivo</div>
+                <div class="card-subtitle">Ajuste os fatores ambientais</div>
               </div>
             </div>
 
-            <!-- Entrada 1: Hora do Dia -->
+            <!-- Entrada 1: Hora do Dia (Formato limpo 00:00 a 23:00) -->
             <div class="form-group">
               <div class="form-label-row">
                 <label for="hourSelect" class="form-label">Hora do Dia</label>
-                <span class="form-label-desc">Ciclo de 00h às 23h</span>
+                <span class="form-label-desc">00:00 às 23:00</span>
               </div>
               <select id="hourSelect" class="apple-select" aria-label="Selecione a hora do dia"></select>
             </div>
 
-            <!-- Entrada 2: Temperatura Defasada -->
+            <!-- Entrada 2: Temperatura do Ar (1 hora antes) -->
             <div class="form-group">
               <div class="form-label-row">
-                <label for="tempInput" class="form-label">Temperatura do Ar Defasada (°C)</label>
-                <span class="form-label-desc">TempAr_Media1</span>
+                <label for="tempInput" class="form-label">
+                  Temperatura do Ar (1 hora antes)
+                  <span class="info-tooltip-trigger" tabindex="0" title="Temperatura média do ar registrada 1 hora antes do horário avaliado, utilizada para estimar o impacto térmico no animal.">ℹ️</span>
+                </label>
+                <span class="form-label-desc">1h antes (°C)</span>
               </div>
-              <input id="tempInput" type="number" step="0.01" inputmode="decimal" class="apple-input" value="25.89" aria-label="Temperatura do ar defasada em graus Celsius">
+              <input id="tempInput" type="number" step="0.01" inputmode="decimal" class="apple-input" value="25.80" aria-label="Temperatura do ar registrada 1 hora antes em graus Celsius">
               
               <!-- Slider deslizante ultra-suave -->
               <div class="range-wrap">
-                <input id="tempRange" type="range" min="10" max="42" step="0.1" value="25.89" class="apple-range" aria-label="Controle deslizante de temperatura">
+                <input id="tempRange" type="range" min="10" max="42" step="0.1" value="25.80" class="apple-range" aria-label="Controle deslizante de temperatura">
               </div>
 
-              <!-- Atalhos rápidos (Cenários frequentes) -->
+              <!-- Atalhos rápidos com 2 casas decimais -->
               <div class="preset-chips">
-                <button type="button" class="chip-btn" data-temp="18.0">18°C (Frio)</button>
-                <button type="button" class="chip-btn" data-temp="22.5">22.5°C (Ameno)</button>
-                <button type="button" class="chip-btn active" data-temp="25.88506">25.89°C (Média)</button>
-                <button type="button" class="chip-btn" data-temp="30.0">30°C (Quente)</button>
-                <button type="button" class="chip-btn" data-temp="35.0">35°C (Extremo)</button>
+                <button type="button" class="chip-btn" data-temp="18.00">18,00°C (Frio)</button>
+                <button type="button" class="chip-btn" data-temp="22.50">22,50°C (Ameno)</button>
+                <button type="button" class="chip-btn active" data-temp="25.80">25,80°C (Média)</button>
+                <button type="button" class="chip-btn" data-temp="30.00">30,00°C (Quente)</button>
+                <button type="button" class="chip-btn" data-temp="35.00">35,00°C (Extremo)</button>
               </div>
             </div>
 
-            <!-- Hero Result Card (Destaque Principal) -->
+            <!-- Hero Result Card: Temperatura Interna Estimada -->
             <div class="hero-result-card">
               <div class="hero-result-kicker">
-                <span class="hero-result-label">DL Predito</span>
-                <span id="heroVsAvgBadge" class="hero-result-pill">+0.00% vs. média</span>
+                <span class="hero-result-label">Temperatura Interna Estimada</span>
+                <span id="heroVsAvgBadge" class="hero-result-pill">+0,00% vs. média</span>
               </div>
-              <div id="heroPredValue" class="hero-result-value">39.3796</div>
-              <p id="heroPredSubtext" class="hero-result-subtext">Previsão pontual às 08:00 com temperatura de 25,89 °C.</p>
-
-              <!-- Mini Métricas -->
-              <div class="metrics-mini-grid">
-                <div class="metric-box">
-                  <span class="metric-box-label">Efeito f(hora)</span>
-                  <strong id="metricEffect" class="metric-box-val">—</strong>
-                </div>
-                <div class="metric-box">
-                  <span class="metric-box-label">Preditor Linear (η)</span>
-                  <strong id="metricEta" class="metric-box-val">—</strong>
-                </div>
-                <div class="metric-box">
-                  <span class="metric-box-label">Temperatura</span>
-                  <strong id="metricTemp" class="metric-box-val">—</strong>
-                </div>
-              </div>
+              <div id="heroPredValue" class="hero-result-value">39,37 °C</div>
+              <p id="heroPredSubtext" class="hero-result-subtext">Previsão pontual às 08:00 com temperatura do ar de 25,80 °C.</p>
             </div>
 
             <!-- Botões de Ação -->
@@ -158,7 +141,7 @@
           </div>
         </div>
 
-        <!-- Painel Direito: Gráfico de Alta Fidelidade e Resumo 24h -->
+        <!-- Painel Direito: Gráfico com Medição por Arrasto (Google Finance) -->
         <div class="panel-visualization">
           <div class="apple-card">
             <div class="card-header">
@@ -167,75 +150,117 @@
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-blue)" stroke-width="2">
                     <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
                   </svg>
-                  Curva Horária Contínua
+                  Dinâmica da temperatura interna ao longo das 24h
                 </h2>
-                <div class="card-subtitle">Comportamento previsto de DL ao longo das 24 horas</div>
               </div>
               <button id="btnExportPNG" class="apple-btn apple-btn-secondary" style="padding: 7px 14px; font-size: 0.8rem;" type="button">
                 Salvar Gráfico
               </button>
             </div>
 
+            <!-- Banner Flutuante de Intervalo Selecionado (Estilo Google Finance / BBAS3) -->
+            <div id="rangeBanner" class="range-banner" style="display:none;">
+              <div class="range-banner-header">
+                <div class="range-banner-title">
+                  <span class="range-badge">ANÁLISE DO PERÍODO</span>
+                  <span id="rangeHours" class="range-hours">11:00 às 15:00</span>
+                </div>
+                <button id="btnClearRange" class="btn-clear-range" type="button" title="Limpar medição">✕ Fechar</button>
+              </div>
+              <div class="range-stats-grid">
+                <div class="range-stat-item">
+                  <span class="range-stat-label">Variação no Período (Δ)</span>
+                  <strong id="rangeDelta" class="range-stat-val">+0,38 °C (+0,96%) ▲</strong>
+                </div>
+                <div class="range-stat-item">
+                  <span class="range-stat-label">Média no Período</span>
+                  <strong id="rangeAvg" class="range-stat-val">39,95 °C</strong>
+                </div>
+                <div class="range-stat-item">
+                  <span class="range-stat-label">Máxima</span>
+                  <strong id="rangeMax" class="range-stat-val">40,05 °C</strong>
+                </div>
+                <div class="range-stat-item">
+                  <span class="range-stat-label">Mínima</span>
+                  <strong id="rangeMin" class="range-stat-val">39,76 °C</strong>
+                </div>
+              </div>
+            </div>
+
             <!-- Canvas Interativo -->
             <div class="chart-container">
-              <canvas id="gammChart" role="img" aria-label="Gráfico interativo de DL predito nas 24 horas"></canvas>
+              <canvas id="gammChart" role="img" aria-label="Gráfico interativo da dinâmica da temperatura interna ao longo das 24 horas"></canvas>
             </div>
 
             <!-- Legenda e Instruções -->
             <div class="chart-legend-row">
-              <span id="chartLegendCaption">Arraste ou clique sobre a curva para inspecionar qualquer horário.</span>
+              <span id="chartLegendCaption">Clique em uma hora ou arraste para medir a variação entre horários (estilo bolsa de valores).</span>
               <div class="legend-badge">
                 <span class="legend-dot" style="background-color: var(--accent-blue);"></span>
-                <span>Curva GAMM</span>
+                <span>Temperatura interna (°C)</span>
               </div>
             </div>
 
-            <!-- Resumo Estatístico Diário -->
+            <!-- Resumo Estatístico Diário Padronizado (Média, Máxima, Mínima, Amplitude) -->
             <div class="summary-stats-bar">
               <div class="stat-card">
-                <div class="stat-card-title">Média Diária</div>
+                <div class="stat-card-title">Média</div>
                 <div id="statAvg" class="stat-card-num">—</div>
               </div>
               <div class="stat-card">
-                <div class="stat-card-title">Pico Máximo</div>
+                <div class="stat-card-title">Máxima</div>
                 <div id="statPeak" class="stat-card-num" style="color: var(--accent-orange);">—</div>
               </div>
               <div class="stat-card">
-                <div class="stat-card-title">Mínima do Dia</div>
+                <div class="stat-card-title">Mínima</div>
                 <div id="statTrough" class="stat-card-num" style="color: var(--accent-emerald);">—</div>
               </div>
               <div class="stat-card">
-                <div class="stat-card-title">Amplitude (Variação)</div>
+                <div class="stat-card-title">Amplitude</div>
                 <div id="statAmplitude" class="stat-card-num">—</div>
               </div>
             </div>
 
           </div>
 
-          <!-- Seção de Especificação Científica e Matemática (Acordeão) -->
+          <!-- Sanfona com Especificações Técnicas e Métricas Avançadas -->
           <div class="accordion-section">
             <details class="accordion-details">
               <summary class="accordion-summary">
-                <span>Especificação Matemática do Modelo & Coeficientes</span>
+                <span>Especificação Técnica do Modelo & Métricas Avançadas</span>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <polyline points="6 9 12 15 18 9"></polyline>
                 </svg>
               </summary>
               <div class="accordion-body">
                 <p>
-                  O modelo empregado é um <strong>GAMM (Modelo Aditivo Generalizado Misto)</strong> com função de ligação logarítmica (distribuição quasi-Poisson / Poisson adaptada) e modelagem de correlação serial:
+                  O modelo estatístico ajustado é um <strong>GAMM (Generalized Additive Mixed Model)</strong> com estrutura de autocorrelação temporal AR(1) e base cíclica para as 24 horas do dia:
                 </p>
                 <div class="math-formula-box">
-                  DL̂ = exp(β̂₀ + β̂₁ × TempAr_Media1 + f̂(hora))
+                  Temp_Interna = exp(β₀ + β₁ × TempAr_Media1 + f(hora))
                 </div>
-                <p>
-                  <strong>Coeficientes calibrados:</strong><br>
+                
+                <p><strong>Métricas Matemáticas do Horário Selecionado:</strong></p>
+                <div class="metrics-mini-grid" style="margin-top: 10px;">
+                  <div class="metric-box">
+                    <span class="metric-box-label">Efeito f(hora)</span>
+                    <strong id="metricEffect" class="metric-box-val">—</strong>
+                  </div>
+                  <div class="metric-box">
+                    <span class="metric-box-label">Preditor Linear (η)</span>
+                    <strong id="metricEta" class="metric-box-val">—</strong>
+                  </div>
+                  <div class="metric-box">
+                    <span class="metric-box-label">Temperatura do Ar (1h antes)</span>
+                    <strong id="metricTemp" class="metric-box-val">—</strong>
+                  </div>
+                </div>
+
+                <p style="margin-top: 16px;">
+                  <strong>Parâmetros fixos:</strong><br>
                   • Intercepto (&beta;₀): <code>3.63582407228194</code><br>
                   • Coeficiente Térmico (&beta;₁): <code>0.00190529792843674</code><br>
-                  • Base Suavizada Cíclica: Os 24 efeitos horarios <code>f̂(h)</code> garantem continuidade entre 23:00 e 00:00 (suavidade cíclica natural do ciclo circadiano).
-                </p>
-                <p>
-                  <strong>Sobre a Estrutura AR(1):</strong> Durante o ajuste estatístico dos dados temporais originais, a autocorrelação de resíduos sucessivos foi filtrada via AR(1). Na predição para cenários futuros e usuários externos, calcula-se a <em>média condicional esperada</em> (sem resíduos estocásticos prévios).
+                  • Efeito Horário Suavizado <code>f(hora)</code>: 24 coeficientes cíclicos contínuos.
                 </p>
               </div>
             </details>
@@ -247,7 +272,7 @@
     </div>
   </main>
 
-  <!-- Notificação Flutuante Toast (Apple HUD) -->
+  <!-- Notificação Toast (Apple HUD) -->
   <div id="toastHud" class="toast-hud" role="alert" aria-live="assertive">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34c759" stroke-width="2.5">
       <polyline points="20 6 9 17 4 12"></polyline>
@@ -255,11 +280,11 @@
     <span id="toastMessage">Operação realizada</span>
   </div>
 
-  <!-- Rodapé Institucional -->
+  <!-- Rodapé -->
   <footer class="site-footer">
     <div class="container footer-content">
-      <div>Calculadora de Predição GAMM &middot; Execução 100% Client-Side no Navegador</div>
-      <div>Zero dependências externas de servidor &middot; Rápido, seguro e privado</div>
+      <div>Calculadora de Predição da Temperatura Interna Suína &middot; Execução 100% Client-Side</div>
+      <div>Desenvolvido com foco em bem-estar animal e suinocultura de precisão</div>
     </div>
   </footer>
 

@@ -678,6 +678,120 @@ canvas#gammChart {
   align-items: center;
 }
 
+/* Info Tooltip Trigger */
+.info-tooltip-trigger {
+  font-size: 0.85rem;
+  cursor: help;
+  display: inline-block;
+  margin-left: 4px;
+  opacity: 0.75;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+
+.info-tooltip-trigger:hover,
+.info-tooltip-trigger:focus {
+  opacity: 1;
+  transform: scale(1.15);
+}
+
+/* Range Measurement Banner (Google Finance / BBAS3 Style) */
+.range-banner {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--accent-blue-subtle);
+  border-left: 4px solid var(--accent-blue);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  animation: fadeIn var(--transition-fast) ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.range-banner-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.range-banner-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.range-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background-color: var(--accent-blue-subtle);
+  color: var(--accent-blue);
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+}
+
+.range-hours {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.btn-clear-range {
+  background: transparent;
+  border: none;
+  color: var(--text-tertiary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--radius-xs);
+  transition: all var(--transition-fast);
+}
+
+.btn-clear-range:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.range-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.range-stat-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  padding: 8px 10px;
+}
+
+.range-stat-label {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-tertiary);
+  margin-bottom: 2px;
+}
+
+.range-stat-val {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .range-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 /* Responsive adjustments (Mobile & Android Optimized) */
 @media (max-width: 960px) {
   .app-grid {

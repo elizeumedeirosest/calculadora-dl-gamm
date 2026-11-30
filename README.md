@@ -1,12 +1,12 @@
-# Calculadora de Predição de DL (Modelo GAMM)
+# Calculadora de Predição da Temperatura Interna de Fêmeas Suínas Lactantes (Modelo GAMM)
 
-Aplicação web estática para predição da média de **Densidade Larval (DL)** a partir da hora do dia e da temperatura do ar defasada (`TempAr_Media1`), baseada em modelo GAMM com spline cíclica horária.
+Aplicação web estática para predição da **Temperatura Interna Estimada** de fêmeas suínas lactantes a partir da hora do dia e da temperatura do ar (1 hora antes), baseada em modelo GAMM com spline cíclica horária.
 
 ---
 
 ### 📐 Modelo Matemático
 
-$$\hat{\text{DL}} = \exp\left(3.63582407228194 + 0.00190529792843674 \times \text{Temp} + f(\text{hora})\right)$$
+$$\text{Temp\_Interna} = \exp\left(3.63582407228194 + 0.00190529792843674 \times \text{Temp} + f(\text{hora})\right)$$
 
 - **Intercepto ($\beta_0$):** `3.63582407228194`
 - **Temperatura ($\beta_1$):** `0.00190529792843674`
